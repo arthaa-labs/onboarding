@@ -1,0 +1,91 @@
+# Milestones 6–7: from the standard stack to what Artha builds
+
+Milestones 1–5 used scenes someone else built and graders someone else wrote. Artha's work is making those two things automatically, from real-world input:
+
+```
+ photo / video of a real place ──► sim-ready scene (USD) ─┐
+                                                           ├──► rollouts ──► graders ──► critic ──► fix ──► rerun
+ human doing the task on video ──► robot training video ──┘
+```
+
+---
+
+## 6. Real → sim: image, video, human demo
+
+Use **your own** captures: your desk, a shelf, your hand picking up a bottle cap. Pick at least one track below for the floor, and aim to chain two for the stretch. These run on a GPU VM (an L4 is enough); give each tool its own env.
+
+### 6a. Image → interactive scene: ACDC (github.com/cremebrule/digital-cousins)
+
+One RGB image goes through captioning (GPT), boxes (GroundingDINO), masks (SAM 2), depth (Depth Anything V2) and camera intrinsics (PerspectiveFields). Then CLIP and DINOv2 match each object to a BEHAVIOR asset, and the result is placed in an OmniGibson scene. It's a *digital cousin*: similar assets, not your exact objects.
+
+**Traps and limits we hit:**
+- OmniGibson crashed at startup until we set it to headless mode, and it wanted the driver version Isaac Sim 4.5 was validated on.
+- Assets only rotate about the vertical axis, and the only relation supported is "on top of".
+- There's one collision pass and no correction loop.
+- A kitchen backsplash wasn't kept as a wall plane, so wall cabinets failed to mount.
+- Re-captioning drifted: a cabinet came back as a "refrigerator".
+
+### 6b. Video → 3D geometry: VGGT (github.com/facebookresearch/vggt) or Depth Anything 3
+
+These give depth, camera poses and point clouds, but no objects, physics or articulation. To get to a sim scene: point cloud → clean and segment → mesh (Poisson / ball pivoting) → collision mesh → USD → Isaac.
+
+**Traps:** on a 24 GB L4, VGGT handled 150 images and ran out of memory at 175. Our stills came out better than video frames. Geometry is missing wherever the capture was poor.
+
+### 6c. Human video → robot video: Phantom (github.com/MarionLepert/phantom)
+
+Hand tracking (HaMeR, 21 keypoints) gives an end-effector position (the midpoint of thumb tip and middle-finger tip) and a gripper width (thumb tip to index tip). Your arm is inpainted out, and a robot doing the same motion is rendered in MuJoCo/robosuite.
+
+**Calibrate first.** Print a ChArUco board and use OpenCV `calibrateCamera` for intrinsics and `solvePnP` for the camera pose relative to the robot base you define. With Phantom's bundled camera parameters, only 77 of 424 of our frames passed its 5 cm error gate. After calibration (about 0.5 px reprojection error), most clips had zero failed frames.
+
+**Other traps:**
+- Other objects get detected as "a hand".
+- 1080p inpainting ran out of GPU memory; 720p worked.
+- Long clips ran out of host RAM until we streamed frames to disk.
+- Photo mode and video mode on the same phone give different intrinsics. Calibrate in the mode you record in.
+
+### 6d. Video → video: Cosmos Transfer (read, and try if a GPU is free)
+
+Showing a policy sim images instead of real ones, with everything else the same, changed its actions several-fold. World models such as Cosmos Transfer restyle sim renders to look real (or the other way round) while keeping the geometry. Try it on a milestone-5 failure video and ask whether the restyled version would have fooled the policy.
+
+- **Floor:** one of 6a–6c run on your own capture, plus a written list of everything the output got wrong.
+- **Stretch:** **your desk in Isaac Sim with π0.5 attempting a task in it.** Chain 6a or 6b into your milestone-5 setup. Or chain 6c into milestone 3: fine-tune on human demos converted to robot video.
+
+---
+
+## 7. Graders
+
+A **grader** turns a rollout or a generated artifact (a scene, a converted video) into a score. There are three kinds:
+
+| Kind | Example | Strength | Weakness |
+|---|---|---|---|
+| Rule / predicate | Arena: settled → lifted → on destination | Exact, cheap | Has to be hand-written per task |
+| Model | A VLM asked "did the cube end up in the bowl?"; reward models such as Robometer (per-frame progress + success) or TOPReward | General, works from video alone | Can be fooled; needs checking against a reference |
+| Reference | Compare the sim rollout with a real recording (trajectory error, DTW) | Grounded in reality | Needs paired real data |
+
+Most open questions in the field are about grading *generated* scenes and videos, not policies. Nobody has a tool that says "this reconstructed scene is X % faithful". Benchmarks such as REALM and GAUGE show that sim scores and visual realism don't reliably predict real-world physics.
+
+Write your grader against this interface:
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class GradingResult:
+    score: float                 # 0..1
+    passed: bool
+    details: dict = field(default_factory=dict)   # per-check evidence
+
+class Grader:
+    def grade(self, rollout_video: str, task: str) -> GradingResult: ...
+```
+
+- **Floor:** one predicate grader and one model grader (a VLM or a reward model) scoring your milestone-5 rollouts.
+- **Stretch:** measure how often they agree with Arena's built-in predicates. For each disagreement, watch the video and decide who's right. Then wrap the grader in a loop: grade → change one thing in the scene → rerun → re-grade.
+
+---
+
+## Friday demo (10 minutes)
+
+1. The most ambitious thing you got working, live or on video.
+2. The best failure you found, and how you diagnosed it.
+3. What you'd attack next, and why.

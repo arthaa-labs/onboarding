@@ -1,0 +1,71 @@
+# Milestone 0: just enough concepts
+
+Budget about 2–3 hours. If you have the *AI in Robotics: From Thinking to Doing* deck (ask the team for it), go through its sections on the classical stack, VLAs, world models, data and simulation. Then spend 1 h on this page. Then go straight to [02-hands-on.md](02-hands-on.md).
+
+You don't need to master any of this before starting. Each hands-on step has a short **Read first** box that adds detail when you need it.
+
+---
+
+## 1. The loop
+
+```
+ cameras + joint state ──► MODEL ──► action chunk ──► controller ──► joint targets ──► PD loop ──► motors
+        ▲                  ~5–15 Hz                   (IK / OSC)       ~50–200 Hz        ~1 kHz        │
+        └───────────────────────── the world moves; the cameras see the result ──────────────────────┘
+```
+
+In simulation, a physics engine stands in for the motors and the world, and a renderer stands in for the cameras. Everything else stays the same.
+
+## 2. Model families, in one table
+
+| Family | In → out | Examples |
+|---|---|---|
+| **VLM** | image + text → text | PaliGemma, Qwen-VL. Used as planners and graders |
+| **VLA** | images + instruction + joint state → **actions** | SmolVLA (450M, runs on a Mac), π0.5 / π1, GR00T |
+| **World model** | state + action → **next frames** | Cosmos, Genie 3, V-JEPA 2 |
+| **World action model** | predicts future video **and** actions | DreamZero, GR00T 2, π1 |
+| **Reward model** | video + instruction → progress / success score | Robometer, TOPReward |
+
+Most VLAs output a **chunk** of continuous actions (about the next 1 s), not one step at a time.
+
+## 3. The layers that drive a robot
+
+| Layer | Rate | Does |
+|---|---|---|
+| Planner (VLM) | ~1–10 Hz | Task → sub-tasks ("grasp the handle") |
+| Policy (VLA) | ~5–200 Hz | Sub-task + images → action chunk |
+| Controller | ~1 kHz | Action → torques (PD, IK, OSC) |
+
+In our sim runs, the policy runs as a **server** in its own process or container, and the simulator calls it. That's the same shape as a real robot calling a remote model.
+
+## 4. What the model outputs
+
+| Action type | Example | Converted by |
+|---|---|---|
+| Joint positions | SmolVLA: 6 joint targets for SO-101 | PD controller |
+| End-effector (hand) pose / delta | LIBERO, Phantom | **Inverse kinematics** → joints → PD |
+
+*Forward kinematics:* joints → hand position (one answer). *Inverse kinematics:* hand position → joints (zero, two or many answers). You'll write an IK solver in milestone 2.
+
+## 5. Cameras
+
+Monocular (one RGB image, no depth), **stereo** (two images, depth from disparity), **RGB-D** (measured depth), egocentric (head-worn). On an arm, the usual setup is one **exterior** camera plus one **wrist** camera. Policies memorise where the cameras were during training: in our runs, moving π0.5's wrist camera by about 1 cm broke a task it had solved 10/10 times.
+
+## 6. Scene files
+
+**URDF** describes one robot. **MJCF** describes a whole MuJoCo world. **USD** is a scene graph (geometry, lights, cameras) plus physics schemas; it's Isaac Sim's format and ours. Skim [sample_scene.usda](sample_scene.usda) now. It's about 50 lines.
+
+## 7. Ways to control a robot (and the data each produces)
+
+**Scripted** (your code) · **teleoperated** (a human with a leader arm or VR: the best training data) · **model-controlled** (the policy: rollouts to evaluate) · **human video** (cheap, needs converting to robot actions) · **sim-generated** (unlimited, but there's a gap to reality). You'll do the first three this week and convert human video in milestone 6.
+
+## 8. Where Artha fits
+
+Training a robot model mirrors training an LLM: pre-train on video, then fine-tune on teleop demos, then RL. RL needs **simulation environments and graders**. Artha builds those: scenes from images and video, robot data from human video, and graders that score rollouts.
+
+---
+
+**Reading list:** browse it during the week, don't front-load it.
+- openusd.org, "UsdPhysics overview": USD's physics schemas (milestone 4).
+- Lynch & Park, *Modern Robotics*, ch. 4–6: FK, Jacobians, IK (milestone 2, as needed).
+- Stanford *Principles of Robot Autonomy II* (AA274B): grasping and manipulation lectures, then RL for control, when you need them.

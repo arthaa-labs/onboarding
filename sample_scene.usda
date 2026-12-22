@@ -1,0 +1,74 @@
+#usda 1.0
+(
+    # Stage metadata: applies to the whole file.
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    # Physics is opt-in: without a PhysicsScene, nothing simulates.
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    # Static table: collides, but has no RigidBodyAPI, so it never moves.
+    # A unit cube scaled to 0.6 x 0.8 x 0.75 m; its top surface is at z = 0.75.
+    def Cube "Table" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 1
+        color3f[] primvars:displayColor = [(0.8, 0.8, 0.8)]
+        double3 xformOp:translate = (0.3, 0, 0.375)
+        float3 xformOp:scale = (0.6, 0.8, 0.75)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    # Dynamic 2 cm cube: RigidBodyAPI makes it fall, CollisionAPI makes it land.
+    # Starts 1 cm above the table top (its centre is at 0.75 + 0.01).
+    def Cube "Cube" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsCollisionAPI", "PhysicsMassAPI"]
+    )
+    {
+        double size = 0.02
+        float physics:mass = 0.01
+        color3f[] primvars:displayColor = [(0.55, 0.35, 0.2)]
+        double3 xformOp:translate = (0.25, 0, 0.76)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    # The robot is referenced, not copied in: the arm's own USD (links, joints,
+    # ArticulationRootAPI, drives) is what Isaac Sim's URDF importer produces
+    # from SO-ARM100's so101_new_calib.urdf (milestone 4).
+    def Xform "Robot" (
+        prepend references = @./so101_new_calib.usd@
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0.75)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    # Top-down camera (USD cameras look down their local -Z axis).
+    # clippingRange is (near, far) in metres. A near plane of 1 m hides everything
+    # closer than 1 m to the camera: that is the bug in milestone 4.
+    def Camera "TopCamera"
+    {
+        float focalLength = 18
+        float horizontalAperture = 20.955
+        float2 clippingRange = (0.01, 100)
+        double3 xformOp:translate = (0.25, 0, 1.5)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    # Isaac Sim has no default lighting: without a light, renders are black.
+    def DistantLight "Sun"
+    {
+        float inputs:intensity = 3000
+        float3 xformOp:rotateXYZ = (30, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+}
