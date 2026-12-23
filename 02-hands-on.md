@@ -1,6 +1,6 @@
 # Milestones 1–5: hands-on
 
-Order matters, but pace doesn't: move as fast as you can. Each milestone has a **floor** (must do) and a **stretch** (aim for it). Everything here is built from public projects. You write the code yourself, and the **Details to pay attention to** notes save you the days we lost.
+Order matters, but pace doesn't: move as fast as you can. Each milestone has a **floor** (must do) and a **stretch** (aim for it). Everything here is built from public projects. You write the code yourself, and the **Details to pay attention to** notes point out issues that have been reported with these tools and can cost days if missed.
 
 **The approach:** the robot model comes from online, and you build the scene yourself. Skip ready-made gym environments such as [Gymnasium-Robotics' Fetch](https://robotics.farama.org/envs/fetch/): their mocap control hides the robot (no IK, no joint motors). The model is **[SmolVLA](https://huggingface.co/docs/lerobot/smolvla)** (450M, from [LeRobot](https://github.com/huggingface/lerobot)), which runs on a Mac (MPS). π0 and π0.5 need an NVIDIA GPU and come in at milestone 5.
 
@@ -31,9 +31,9 @@ Render all three views to PNGs with `mujoco.Renderer`.
 - **Stretch:** a seeded randomiser for cube pose, table texture and lighting.
 
 **Details to pay attention to:**
-- **A table above the base's zero blocks `shoulder_pan`.** Ours was at z = 0.055 and had to move to 0.
-- **A wrist camera with identity orientation looks along the arm, not down.** The image showed two floating fingers and no table. Give the camera the same rotation as the gripper's frame site, and check the view direction numerically (`data.cam_xmat` after `mj_forward`).
-- **There is no visual MJCF editor.** You'll hand-edit XML, and the viewer is a debugger, not an editor.
+- **A table above the base's zero can block `shoulder_pan`.** A table top at z = 0.055 has been reported to do this; z = 0 avoids it.
+- **A wrist camera with identity orientation looks along the arm, not down.** The image may show two floating fingers and no table. Give the camera the same rotation as the gripper's frame site, and check the view direction numerically (`data.cam_xmat` after `mj_forward`).
+- **There is no mainstream visual MJCF editor.** Expect to hand-edit XML; the viewer is a debugger, not an editor.
 
 ---
 
@@ -71,16 +71,16 @@ Count the hand-tuned numbers you needed (heights, gripper close value, step size
 Run [`lerobot/smolvla_base`](https://huggingface.co/lerobot/smolvla_base) zero-shot in your scene: render the three cameras, build the observation, step the returned chunk through `data.ctrl`. The arm will barely move or will overshoot. **Find out why**: log the raw outputs against what reaches the actuators, layer by layer. Then try a community fine-tune, [`jccj/smolvla_pickup_cube_full_res`](https://huggingface.co/jccj/smolvla_pickup_cube_full_res) (trained on [this dataset](https://huggingface.co/datasets/jccj/so100_block_in_cup_at_home)), with its training prompt "pick up the wooden block and drop it in the cup."
 
 - **Floor:** you can explain, with logged numbers, why the arm moves but doesn't pick.
-- **Stretch:** **fine-tune SmolVLA on your 50 sim episodes** (use a GPU VM if your laptop is slow) and report pick success on held-out seeds. Any non-zero number is a first for the team.
+- **Stretch:** **fine-tune SmolVLA on your 50 sim episodes** (use a GPU VM if your laptop is slow) and report pick success on held-out seeds. Reported results for this are scarce, so any non-zero number is worth sharing.
 - **Side quest, if the physical SO-101 arms are free:** teleoperate leader → follower with `lerobot-teleoperate`, record with `lerobot-record`, and calibrate both arms first (`lerobot-calibrate`). See the [LeRobot SO-101 guide](https://huggingface.co/docs/lerobot/so101).
 
-**Details to pay attention to**, in the order we found them:
+**Details to pay attention to**, roughly in the order they tend to show up:
 1. **Units.** MuJoCo uses radians and LeRobot uses degrees or percent. `shoulder_pan`'s sign is flipped. The gripper is 0–100 %, not an angle.
-2. **Silent unnormalisation.** After LeRobot moved normalisation out of the model, the stats were saved under `so100.buffer.action` while the postprocessor looked for `action`. It silently skipped unnormalising, so outputs of about 1.0 became joint moves of about 0.01 ([lerobot #4415](https://github.com/huggingface/lerobot/issues/4415)). Feed a known value through the postprocessor and check that it changes.
-3. **Home pose.** MJCF zero is mid-range. The training data's home is about [1.6°, 118.7°, 110.8°, 56.6°, −27.3°, 14 %], so the model saw an "impossible" pose and over-corrected into the table.
-4. **Percent ≠ degrees.** In one dataset, `wrist_flex` reads exactly 100 at a 95° stop. Map −100…+100 onto each joint's real limits.
-5. **Cameras.** Fine-tunes bake in their camera placement. Swapping only the images, with the same joints and prompt, changed predictions by about 5×. Camera key names (`image`, `image2`, `image3`) don't mean the same view across community datasets.
-6. **Zero-shot doesn't transfer.** The SmolVLA paper fine-tunes before every evaluation. We found no case of an off-the-shelf checkpoint working in a new sim scene without fine-tuning on that scene's data.
+2. **Silent unnormalisation.** After LeRobot moved normalisation out of the model, it has been reported that the stats were saved under `so100.buffer.action` while the postprocessor looked for `action`. Unnormalisation was then silently skipped, so outputs of about 1.0 became joint moves of about 0.01 ([lerobot #4415](https://github.com/huggingface/lerobot/issues/4415)). Feed a known value through the postprocessor and check that it changes.
+3. **Home pose.** MJCF zero is mid-range. The training data's home is about [1.6°, 118.7°, 110.8°, 56.6°, −27.3°, 14 %], so a model started at MJCF zero sees an "impossible" pose and may over-correct into the table.
+4. **Percent ≠ degrees.** In at least one community dataset, `wrist_flex` reads exactly 100 at a 95° stop. Map −100…+100 onto each joint's real limits.
+5. **Cameras.** Fine-tunes bake in their camera placement. Swapping only the images, with the same joints and prompt, has been reported to change predictions by about 5×. Camera key names (`image`, `image2`, `image3`) don't mean the same view across community datasets.
+6. **Zero-shot doesn't transfer.** The SmolVLA paper fine-tunes before every evaluation. Reports of an off-the-shelf checkpoint working in a new sim scene without fine-tuning on that scene's data are hard to find.
 
 ---
 
@@ -96,8 +96,8 @@ Import the SO-101 **URDF** to USD, then build the milestone-1 scene in Python (t
 - **Stretch:** the same IK script drives both simulators, with side-by-side renders.
 
 **Details to pay attention to:**
-- **Near clip.** The default camera near clip of 1 m made everything close to the camera invisible while physics said it existed. That took about 15 debugging rounds ([IsaacSim #752](https://github.com/isaac-sim/IsaacSim/issues/752)).
-- **Importers.** The MJCF importer gave zero visual meshes, so use URDF. The URDF importer also marks `/visuals` invisible: turn them back on.
+- **Near clip.** A camera near clip of 1 m makes everything close to the camera invisible while physics says it exists. It has been reported to take many debugging rounds to find ([IsaacSim #752](https://github.com/isaac-sim/IsaacSim/issues/752)).
+- **Importers.** The MJCF importer has been reported to produce zero visual meshes for SO-101, so prefer URDF. The URDF importer also marks `/visuals` invisible: turn them back on.
 - **Lighting.** There's no default light; renders are black until you add one.
 - **Render warm-up.** The renderer needs hundreds of `world.step(render=True)` calls before frames are valid.
 - **Drives.** A robot with no joint drives slumps. Set PD drives and send targets; `set_joint_positions()` teleports.
@@ -110,13 +110,13 @@ Import the SO-101 **URDF** to USD, then build the milestone-1 scene in Python (t
 
 > **Read first:** [IsaacLab-Arena README](https://github.com/isaac-sim/IsaacLab-Arena) · [Isaac Lab](https://github.com/isaac-sim/IsaacLab) · [openpi README](https://github.com/Physical-Intelligence/openpi) · [π0.5 paper](https://arxiv.org/abs/2504.16054) · [DROID dataset](https://droid-dataset.github.io/).
 
-Install Arena on your VM following its README. Run its DROID pick-and-place experiment, where π0.5 puts a Rubik's cube in a bowl. Serve the π0.5-DROID checkpoint from openpi as a **remote policy** in its own Docker container, and have Arena call it over a socket. Keeping the two in separate processes avoids the library-pin conflicts we kept hitting.
+Install Arena on your VM following its README. Run its DROID pick-and-place experiment, where π0.5 puts a Rubik's cube in a bowl. Serve the π0.5-DROID checkpoint from openpi as a **remote policy** in its own Docker container, and have Arena call it over a socket. Keeping the two in separate processes avoids library-pin conflicts, which are common between these stacks.
 
 - **Floor:** the pick-and-place runs. Change one variable (object, bowl, background HDRI, or camera pose via Arena's camera-extrinsics variation), rerun, and record the success rate plus one failure video.
 - **Stretch:** pick one. (a) A sweep big enough to support a claim (≥ 20 episodes per arm), e.g. pinpoint the wrist-camera offset at which π0.5 breaks. (b) A **new Arena task** via `TaskBase` (scene, termination, events, metrics), with π0.5 attempting it.
 
-**What we found, to compare against:**
+**Reported results, to compare against:**
 - Success is three predicates, 0.333 each: objects settled → object above a height → object on the destination. Find them in the task code.
-- Across 27 episodes varying object, bowl and HDRI, π0.5-DROID (trained only on real robots) succeeded 19 times (70 %).
-- Wrist camera offset: 10/10 at zero, then 16 failures in 20 from about 10 mm upward. Moving the exterior cameras didn't cause the same drop.
+- Across 27 episodes varying object, bowl and HDRI, π0.5-DROID (trained only on real robots) has been reported to succeed 19 times (70 %).
+- Wrist camera offset: 10/10 at zero, then 16 failures in 20 from about 10 mm upward. Moving the exterior cameras reportedly didn't cause the same drop.
 - π0.5's input is one exterior and one wrist image (224×224), 7 joints + gripper, and a prompt. Its output is 8-d joint targets. Backgrounds are HDRI photos on a dome light, not geometry.

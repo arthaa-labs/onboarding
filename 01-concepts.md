@@ -36,7 +36,7 @@ Most VLAs output a **chunk** of continuous actions (about the next 1 s), not one
 | Policy (VLA) | ~5–200 Hz | Sub-task + images → action chunk |
 | Controller | ~1 kHz | Action → torques (PD, IK, OSC) |
 
-In our sim runs, the policy runs as a **server** in its own process or container, and the simulator calls it. That's the same shape as a real robot calling a remote model.
+In many sim setups, the policy runs as a **server** in its own process or container, and the simulator calls it. That's the same shape as a real robot calling a remote model.
 
 ## 4. What the model outputs
 
@@ -49,11 +49,11 @@ In our sim runs, the policy runs as a **server** in its own process or container
 
 ## 5. Cameras
 
-Monocular (one RGB image, no depth), **stereo** (two images, depth from disparity), **RGB-D** (measured depth), egocentric (head-worn). On an arm, the usual setup is one **exterior** camera plus one **wrist** camera. Policies memorise where the cameras were during training: in our runs, moving π0.5's wrist camera by about 1 cm broke a task it had solved 10/10 times.
+Monocular (one RGB image, no depth), **stereo** (two images, depth from disparity), **RGB-D** (measured depth), egocentric (head-worn). On an arm, the usual setup is one **exterior** camera plus one **wrist** camera. Policies memorise where the cameras were during training: moving π0.5's wrist camera by about 1 cm has been reported to break a task it otherwise solves 10/10 times.
 
 ## 6. Scene files
 
-**[URDF](https://wiki.ros.org/urdf)** describes one robot. **[MJCF](https://mujoco.readthedocs.io/en/stable/XMLreference.html)** describes a whole MuJoCo world. **[USD](https://openusd.org/release/intro.html)** is a scene graph (geometry, lights, cameras) plus physics schemas; it's Isaac Sim's format and ours. Skim [sample_scene.usda](sample_scene.usda) now. It's about 50 lines.
+**[URDF](https://wiki.ros.org/urdf)** describes one robot. **[MJCF](https://mujoco.readthedocs.io/en/stable/XMLreference.html)** describes a whole MuJoCo world. **[USD](https://openusd.org/release/intro.html)** is a scene graph (geometry, lights, cameras) plus physics schemas; it's Isaac Sim's format. Skim [sample_scene.usda](sample_scene.usda) now. It's about 50 lines.
 
 ## 7. Ways to control a robot (and the data each produces)
 
