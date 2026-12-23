@@ -18,7 +18,7 @@ Use **your own** captures: your desk, a shelf, your hand picking up a bottle cap
 
 One RGB image goes through captioning (GPT), boxes ([GroundingDINO](https://github.com/IDEA-Research/GroundingDINO)), masks ([SAM 2](https://github.com/facebookresearch/sam2)), depth ([Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2)) and camera intrinsics (PerspectiveFields). Then CLIP and DINOv2 match each object to a [BEHAVIOR](https://behavior.stanford.edu/) asset, and the result is placed in an [OmniGibson](https://github.com/StanfordVL/OmniGibson) scene. It's a *digital cousin*: similar assets, not your exact objects.
 
-**Traps and limits we hit:**
+**Details to pay attention to:**
 - OmniGibson crashed at startup until we set it to headless mode, and it wanted the driver version Isaac Sim 4.5 was validated on.
 - Assets only rotate about the vertical axis, and the only relation supported is "on top of".
 - There's one collision pass and no correction loop.
@@ -29,7 +29,7 @@ One RGB image goes through captioning (GPT), boxes ([GroundingDINO](https://gith
 
 These give depth, camera poses and point clouds, but no objects, physics or articulation. To get to a sim scene: point cloud → clean and segment → mesh (Poisson / ball pivoting) → collision mesh → USD → Isaac.
 
-**Traps:** on a 24 GB L4, VGGT handled 150 images and ran out of memory at 175. Our stills came out better than video frames. Geometry is missing wherever the capture was poor.
+**Details to pay attention to:** on a 24 GB L4, VGGT handled 150 images and ran out of memory at 175. Our stills came out better than video frames. Geometry is missing wherever the capture was poor.
 
 ### 6c. Human video → robot video: Phantom ([repo](https://github.com/MarionLepert/phantom), [paper](https://arxiv.org/abs/2503.00779), [site](https://phantom-human-videos.github.io))
 
@@ -37,7 +37,7 @@ Hand tracking ([HaMeR](https://github.com/geopavlakos/hamer), 21 keypoints) give
 
 **Calibrate first.** Print a [ChArUco board](https://docs.opencv.org/4.x/df/d4a/tutorial_charuco_detection.html) and use OpenCV [`calibrateCamera`](https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html) for intrinsics and `solvePnP` for the camera pose relative to the robot base you define. With Phantom's bundled camera parameters, only 77 of 424 of our frames passed its 5 cm error gate. After calibration (about 0.5 px reprojection error), most clips had zero failed frames.
 
-**Other traps:**
+**More details to pay attention to:**
 - Other objects get detected as "a hand".
 - 1080p inpainting ran out of GPU memory; 720p worked.
 - Long clips ran out of host RAM until we streamed frames to disk.

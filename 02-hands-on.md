@@ -1,6 +1,6 @@
 # Milestones 1–5: hands-on
 
-Order matters, but pace doesn't: move as fast as you can. Each milestone has a **floor** (must do) and a **stretch** (aim for it). Everything here is built from public projects. You write the code yourself, and the **Traps we hit** notes save you the days we lost.
+Order matters, but pace doesn't: move as fast as you can. Each milestone has a **floor** (must do) and a **stretch** (aim for it). Everything here is built from public projects. You write the code yourself, and the **Details to pay attention to** notes save you the days we lost.
 
 **The approach:** the robot model comes from online, and you build the scene yourself. Skip ready-made gym environments such as [Gymnasium-Robotics' Fetch](https://robotics.farama.org/envs/fetch/): their mocap control hides the robot (no IK, no joint motors). The model is **[SmolVLA](https://huggingface.co/docs/lerobot/smolvla)** (450M, from [LeRobot](https://github.com/huggingface/lerobot)), which runs on a Mac (MPS). π0 and π0.5 need an NVIDIA GPU and come in at milestone 5.
 
@@ -30,7 +30,7 @@ Render all three views to PNGs with `mujoco.Renderer`.
 - **Floor:** top, front and wrist images all show the cube.
 - **Stretch:** a seeded randomiser for cube pose, table texture and lighting.
 
-**Traps we hit:**
+**Details to pay attention to:**
 - **A table above the base's zero blocks `shoulder_pan`.** Ours was at z = 0.055 and had to move to 0.
 - **A wrist camera with identity orientation looks along the arm, not down.** The image showed two floating fingers and no table. Give the camera the same rotation as the gripper's frame site, and check the view direction numerically (`data.cam_xmat` after `mj_forward`).
 - **There is no visual MJCF editor.** You'll hand-edit XML, and the viewer is a debugger, not an editor.
@@ -74,7 +74,7 @@ Run [`lerobot/smolvla_base`](https://huggingface.co/lerobot/smolvla_base) zero-s
 - **Stretch:** **fine-tune SmolVLA on your 50 sim episodes** (use a GPU VM if your laptop is slow) and report pick success on held-out seeds. Any non-zero number is a first for the team.
 - **Side quest, if the physical SO-101 arms are free:** teleoperate leader → follower with `lerobot-teleoperate`, record with `lerobot-record`, and calibrate both arms first (`lerobot-calibrate`). See the [LeRobot SO-101 guide](https://huggingface.co/docs/lerobot/so101).
 
-**Traps we hit**, in the order we found them:
+**Details to pay attention to**, in the order we found them:
 1. **Units.** MuJoCo uses radians and LeRobot uses degrees or percent. `shoulder_pan`'s sign is flipped. The gripper is 0–100 %, not an angle.
 2. **Silent unnormalisation.** After LeRobot moved normalisation out of the model, the stats were saved under `so100.buffer.action` while the postprocessor looked for `action`. It silently skipped unnormalising, so outputs of about 1.0 became joint moves of about 0.01 ([lerobot #4415](https://github.com/huggingface/lerobot/issues/4415)). Feed a known value through the postprocessor and check that it changes.
 3. **Home pose.** MJCF zero is mid-range. The training data's home is about [1.6°, 118.7°, 110.8°, 56.6°, −27.3°, 14 %], so the model saw an "impossible" pose and over-corrected into the table.
@@ -95,7 +95,7 @@ Import the SO-101 **URDF** to USD, then build the milestone-1 scene in Python (t
 - **Floor:** SO-101 + table + cube render and step in Isaac Sim; you've noted three MuJoCo vs Isaac differences you hit yourself.
 - **Stretch:** the same IK script drives both simulators, with side-by-side renders.
 
-**Traps we hit:**
+**Details to pay attention to:**
 - **Near clip.** The default camera near clip of 1 m made everything close to the camera invisible while physics said it existed. That took about 15 debugging rounds ([IsaacSim #752](https://github.com/isaac-sim/IsaacSim/issues/752)).
 - **Importers.** The MJCF importer gave zero visual meshes, so use URDF. The URDF importer also marks `/visuals` invisible: turn them back on.
 - **Lighting.** There's no default light; renders are black until you add one.
