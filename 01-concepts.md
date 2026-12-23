@@ -20,7 +20,7 @@ In simulation, a physics engine stands in for the motors and the world, and a re
 
 | Family | In → out | Examples |
 |---|---|---|
-| **VLM** | image + text → text | [PaliGemma](https://arxiv.org/abs/2407.07726), [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL). Used as planners and graders |
+| **VLM** | image + text → text | [PaliGemma](https://arxiv.org/abs/2407.07726), [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL). Used as planners and to judge task success |
 | **VLA** | images + instruction + joint state → **actions** | [SmolVLA](https://arxiv.org/abs/2506.01844) (450M, runs on a Mac), [π0](https://arxiv.org/abs/2410.24164) / [π0.5](https://arxiv.org/abs/2504.16054) / [π1](https://www.physicalintelligence.company/), [GR00T](https://github.com/NVIDIA/Isaac-GR00T) |
 | **World model** | state + action → **next frames** | [Cosmos](https://github.com/nvidia/cosmos), [Genie 3](https://deepmind.google/discover/blog/genie-3-a-new-frontier-for-world-models/), [V-JEPA 2](https://arxiv.org/abs/2506.09985) |
 | **World action model** | predicts future video **and** actions | [DreamZero](https://arxiv.org/abs/2602.15922), [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/), π1 |
@@ -61,7 +61,7 @@ Monocular (one RGB image, no depth), **stereo** (two images, depth from disparit
 
 ## 8. Where Artha fits
 
-Training a robot model mirrors training an LLM: pre-train on video, then fine-tune on teleop demos, then RL. RL needs **simulation environments and graders**. Artha builds those: scenes from images and video, robot data from human video, and graders that score rollouts.
+Training a robot model mirrors training an LLM: pre-train on video, then fine-tune on teleop demos, then RL. RL and large-scale evaluation need **simulation environments that match the real world**. Artha builds those: sim-ready scenes from images and video, and robot training data from human video.
 
 ---
 

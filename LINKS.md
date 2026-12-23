@@ -44,8 +44,3 @@ Everything referenced in this repo, grouped by topic.
 - Phantom: [repo](https://github.com/MarionLepert/phantom) · [paper](https://arxiv.org/abs/2503.00779) · [site](https://phantom-human-videos.github.io)
 - Camera calibration (OpenCV): [ChArUco](https://docs.opencv.org/4.x/df/d4a/tutorial_charuco_detection.html) · [calibrateCamera](https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html)
 - Cosmos Transfer: [repo](https://github.com/nvidia/cosmos) · [Transfer1 paper](https://research.nvidia.com/publication/2025-03_cosmos-transfer-1-world-world-transfer-adaptive-multi-control-physical-ai) · [demo video](https://youtu.be/R-lSM2hzmz0)
-
-## Evaluating simulation
-
-- [REALM](https://arxiv.org/abs/2512.19562): do sim benchmark scores hold up on real robots?
-- [GAUGE](https://arxiv.org/abs/2608.05948): physical fidelity of simulators and video world models against real measurements

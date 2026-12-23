@@ -1,6 +1,6 @@
 # Artha Labs: your first week
 
-**By the end of the week:** you can take a photo of a real table, turn it into a simulation scene, run a robot model in it, and score the result. Along the way you'll run into, and then get past, most of the well-known pitfalls of this stack.
+**By the end of the week:** you can take a photo of a real table, turn it into a simulation scene, and run a robot model in it. Along the way you'll run into, and then get past, most of the well-known pitfalls of this stack.
 
 That's a lot for one week. It's meant to be. Plan your own days, move fast, and treat every milestone below as the floor, not the goal. Each one has a **stretch** goal: aim for it every time. The more stretch goals you reach, the better the week went.
 
@@ -22,9 +22,8 @@ That's a lot for one week. It's meant to be. Plan your own days, move fast, and 
 | **4** | Isaac Sim on a GPU VM | SO-101 + your scene running in Isaac Sim | Your MuJoCo scene ported to USD, side-by-side renders | [02-hands-on.md §4](02-hands-on.md) |
 | **5** | A real task: Isaac Lab Arena + π0.5 | `droid_pnp` runs; one variable changed | A sweep big enough to say something (≥ 20 episodes), or a **new Arena task** of your own | [02-hands-on.md §5](02-hands-on.md) |
 | **6** | Real → sim | One photo or video of yours → a sim artifact (ACDC scene / VGGT point cloud / Phantom robot video) | **Your desk in Isaac Sim with π0.5 attempting a task in it** | [03-beyond.md §6](03-beyond.md) |
-| **7** | Graders | A predicate grader and a model grader scoring your milestone-5 rollouts | Measure agreement with Arena's predicates; close the loop (grade → fix scene → rerun) | [03-beyond.md §7](03-beyond.md) |
 
-**Friday:** give a 10-minute demo to the team. Show what you got working, the best failure you found, and what you'd attack next.
+**End of week:** a 10-minute demo to the team. [03-beyond.md](03-beyond.md#end-of-week-demo-10-minutes) lists what to show.
 
 ---
 

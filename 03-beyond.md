@@ -1,11 +1,11 @@
-# Milestones 6–7: from the standard stack to what Artha builds
+# Milestone 6: from the real world to simulation
 
-Milestones 1–5 used scenes someone else built and graders someone else wrote. Artha's work is making those two things automatically, from real-world input:
+Milestones 1–5 used scenes and robot data someone else made. Milestone 6 is about making them from real-world input, which is where Artha works:
 
 ```
- photo / video of a real place ──► sim-ready scene (USD) ─┐
-                                                           ├──► rollouts ──► graders ──► critic ──► fix ──► rerun
- human doing the task on video ──► robot training video ──┘
+ photo / video of a real place ──► sim-ready scene (USD) ──┐
+                                                            ├──► robot rollouts in simulation
+ human doing the task on video ──► robot training video ───┘
 ```
 
 ---
@@ -52,40 +52,13 @@ Showing a policy sim images instead of real ones, with everything else the same,
 
 ---
 
-## 7. Graders
+## End of week demo (10 minutes)
 
-A **grader** turns a rollout or a generated artifact (a scene, a converted video) into a score. There are three kinds:
+Videos over slides. Show the artifacts the week produced:
 
-| Kind | Example | Strength | Weakness |
-|---|---|---|---|
-| Rule / predicate | Arena: settled → lifted → on destination | Exact, cheap | Has to be hand-written per task |
-| Model | A VLM asked "did the cube end up in the bowl?"; reward models such as [Robometer](https://huggingface.co/docs/lerobot/robometer) (per-frame progress + success) or [TOPReward](https://huggingface.co/docs/lerobot/topreward) | General, works from video alone | Can be fooled; needs checking against a reference |
-| Reference | Compare the sim rollout with a real recording (trajectory error, DTW) | Grounded in reality | Needs paired real data |
-
-Most open questions in the field are about grading *generated* scenes and videos, not policies. Nobody has a tool that says "this reconstructed scene is X % faithful". Benchmarks such as [REALM](https://arxiv.org/abs/2512.19562) and [GAUGE](https://arxiv.org/abs/2608.05948) show that sim scores and visual realism don't reliably predict real-world physics.
-
-Write your grader against this interface:
-
-```python
-from dataclasses import dataclass, field
-
-@dataclass
-class GradingResult:
-    score: float                 # 0..1
-    passed: bool
-    details: dict = field(default_factory=dict)   # per-check evidence
-
-class Grader:
-    def grade(self, rollout_video: str, task: str) -> GradingResult: ...
-```
-
-- **Floor:** one predicate grader and one model grader (a VLM or a reward model) scoring your milestone-5 rollouts.
-- **Stretch:** measure how often they agree with Arena's built-in predicates. For each disagreement, watch the video and decide who's right. Then wrap the grader in a loop: grade → change one thing in the scene → rerun → re-grade.
-
----
-
-## Friday demo (10 minutes)
-
-1. The most ambitious thing you got working, live or on video.
-2. The best failure you found, and how you diagnosed it.
-3. What you'd attack next, and why.
+1. **Your arm, two ways:** your IK script picking the cube next to SmolVLA in the same MuJoCo scene. Add the logged numbers that explain SmolVLA's behaviour, or its success rate if you fine-tuned it.
+2. **Same arm, two simulators:** MuJoCo and Isaac Sim renders of your scene side by side, plus the differences you ran into.
+3. **π0.5 in Arena:** a success-rate table for each variable you changed, plus one failure clip and your explanation of it.
+4. **Real vs sim:** your photo or video next to what it became (an ACDC scene, a point cloud, or a robot video from Phantom), with your list of what it got wrong. If you reached the stretch goal, π0.5 attempting a task in your own desk scene.
+5. **One debugging story:** the symptom, how you found the cause, and the fix.
+6. **What you'd attack next**, and why.
