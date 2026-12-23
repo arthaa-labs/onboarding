@@ -6,7 +6,7 @@ That's a lot for one week. It's meant to be. Plan your own days, move fast, and 
 
 **How to work:**
 - **Theory is just-in-time.** Read [01-concepts.md](01-concepts.md) first (2–3 hours). After that, each milestone opens with a short **Read first** box. Read that, build, then go deeper only where you got stuck.
-- **Set your own goal every morning.** Write one ambitious, checkable goal for the day in your tab of the working doc ("π0.5 runs in a scene I built from my own photo"). In the evening, write what happened, with numbers. Missing an ambitious goal is fine. Setting a safe one isn't.
+- **Set your own goal every morning.** Write one ambitious, checkable goal for the day in your tab of the team's working doc ("π0.5 runs in a scene I built from my own photo"). In the evening, write what happened, with numbers. Missing an ambitious goal is fine. Setting a safe one isn't.
 - **Push through failures, then ask.** Most of what the team learned came from runs that failed: units, cameras, normalisation, near-clip planes. Spend an hour digging into a failure, then ask. Someone has probably hit it before.
 
 ---
@@ -37,7 +37,10 @@ Everything you need for the exercises is in this folder plus public docs. These 
 | **AI in Robotics: From Thinking to Doing** (talk deck) | Ask the team for it. *(Link to be added once the deck is final.)* | The big picture: milestone 0 |
 | **Artha thesis** | Internal: ask the team for access | Why the company exists |
 | **The team's working doc** | Internal: ask the team for access | Raw notes behind every "Traps we hit" box |
-| **Lynch & Park, *Modern Robotics*** | Free PDF and videos online | FK, Jacobians, IK |
+| **Lynch & Park, *Modern Robotics*** | [Book, PDF and videos](https://hades.mech.northwestern.edu/index.php/Modern_Robotics) | FK, Jacobians, IK |
+| **Stanford *Principles of Robot Autonomy II*** | [Course site](https://web.stanford.edu/class/cs237b/) | Grasping, manipulation, RL for control |
+
+Every paper, repo and doc linked from the milestones is also collected in [LINKS.md](LINKS.md).
 
 ## Ground rules
 

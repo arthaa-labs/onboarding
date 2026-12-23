@@ -2,7 +2,7 @@
 
 Order matters, but pace doesn't: move as fast as you can. Each milestone has a **floor** (must do) and a **stretch** (aim for it). Everything here is built from public projects. You write the code yourself, and the **Traps we hit** notes save you the days we lost.
 
-**The approach:** the robot model comes from online, and you build the scene yourself. Skip ready-made gym environments such as Gymnasium's Fetch: their mocap control hides the robot (no IK, no joint motors). The model is **SmolVLA** (450M, from LeRobot), which runs on a Mac (MPS). π0 and π0.5 need an NVIDIA GPU and come in at milestone 5.
+**The approach:** the robot model comes from online, and you build the scene yourself. Skip ready-made gym environments such as [Gymnasium-Robotics' Fetch](https://robotics.farama.org/envs/fetch/): their mocap control hides the robot (no IK, no joint motors). The model is **[SmolVLA](https://huggingface.co/docs/lerobot/smolvla)** (450M, from [LeRobot](https://github.com/huggingface/lerobot)), which runs on a Mac (MPS). π0 and π0.5 need an NVIDIA GPU and come in at milestone 5.
 
 ```bash
 mkdir -p ~/code/week1 && cd ~/code/week1          # your work goes here, outside this repo
@@ -17,7 +17,7 @@ On macOS, anything using `mujoco.viewer.launch_passive` must run under `mjpython
 
 ## 1. MuJoCo + SO-101: your own scene
 
-> **Read first:** MuJoCo docs, "Overview" + "XML reference" (`body`, `joint`, `geom`, `camera`, `include`).
+> **Read first:** MuJoCo docs: [Overview](https://mujoco.readthedocs.io/en/stable/overview.html), [XML reference](https://mujoco.readthedocs.io/en/stable/XMLreference.html) (`body`, `joint`, `geom`, `camera`, `include`), [Python bindings](https://mujoco.readthedocs.io/en/stable/python.html). Robot files: [SO-ARM100 repo](https://github.com/TheRobotStudio/SO-ARM100).
 
 Load `Simulation/SO101/so101_new_calib.xml` in `python -m mujoco.viewer` and drag every joint. Write down the six joint names (`shoulder_pan`, `shoulder_lift`, `elbow_flex`, `wrist_flex`, `wrist_roll`, `gripper`) and their ranges, in radians. Then write `my_scene.xml` that `<include>`s the robot and adds:
 - a table whose top is flush with the robot base,
@@ -45,14 +45,14 @@ Render all three views to PNGs with `mujoco.Renderer`.
 > cos θ₂ = (x² + y² − L₁² − L₂²) / (2 L₁ L₂)
 > θ₁ = atan2(y, x) − atan2(L₂ sin θ₂, L₁ + L₂ cos θ₂)
 > ```
-> For a real arm, take small steps with the Jacobian (`mujoco.mj_jacSite`): `Δq = Jᵀ(JJᵀ + λ²I)⁻¹ Δx` (damped least squares).
+> For a real arm, take small steps with the Jacobian ([`mj_jacSite`](https://mujoco.readthedocs.io/en/stable/APIreference/APIfunctions.html)): `Δq = Jᵀ(JJᵀ + λ²I)⁻¹ Δx` (damped least squares).
 > **PD:** SO-101's actuators are position servos, `τ = Kp(q* − q) − Kd q̇`. Send targets through `data.ctrl`. Never write `qpos` mid-episode: that teleports the arm and isn't physical.
-> Depth if you need it: Lynch & Park, *Modern Robotics*, ch. 4–6 (free PDF and videos).
+> Depth if you need it: [Lynch & Park, *Modern Robotics*](https://hades.mech.northwestern.edu/index.php/Modern_Robotics), ch. 4–6 (free PDF and videos).
 
 Write `my_ik_pick.py`: read the cube pose, move above it, descend, close the gripper, lift, and record an mp4 from each camera.
 
 - **Floor:** the cube leaves the table.
-- **Stretch:** it works across your randomised scenes, and you've written **50 episodes as a LeRobot dataset** (3 camera streams, `observation.state`, `action`, task string) using LeRobot's dataset API. You'll need it for milestone 3.
+- **Stretch:** it works across your randomised scenes, and you've written **50 episodes as a LeRobot dataset** (3 camera streams, `observation.state`, `action`, task string) using [LeRobot's dataset API](https://huggingface.co/docs/lerobot). You'll need it for milestone 3.
 
 Count the hand-tuned numbers you needed (heights, gripper close value, step sizes). That brittleness is what learned policies are meant to remove.
 
@@ -60,7 +60,7 @@ Count the hand-tuned numbers you needed (heights, gripper close value, step size
 
 ## 3. A model drives the arm
 
-> **Read first:** the SmolVLA paper and its LeRobot docs page. SmolVLA's contract:
+> **Read first:** the [SmolVLA paper](https://arxiv.org/abs/2506.01844) and its [LeRobot docs page](https://huggingface.co/docs/lerobot/smolvla). SmolVLA's contract:
 > - 3 camera slots at 256×256;
 > - 6 joint values in **LeRobot units** (degrees, or −100…+100 % of each joint's range; gripper 0–100);
 > - state and action normalised with the **training dataset's** mean and std;
@@ -68,15 +68,15 @@ Count the hand-tuned numbers you needed (heights, gripper close value, step size
 >
 > It returns a chunk of absolute joint targets in those same units.
 
-Run `lerobot/smolvla_base` zero-shot in your scene: render the three cameras, build the observation, step the returned chunk through `data.ctrl`. The arm will barely move or will overshoot. **Find out why**: log the raw outputs against what reaches the actuators, layer by layer. Then try a community fine-tune, `jccj/smolvla_pickup_cube_full_res` (Hugging Face), with its training prompt "pick up the wooden block and drop it in the cup."
+Run [`lerobot/smolvla_base`](https://huggingface.co/lerobot/smolvla_base) zero-shot in your scene: render the three cameras, build the observation, step the returned chunk through `data.ctrl`. The arm will barely move or will overshoot. **Find out why**: log the raw outputs against what reaches the actuators, layer by layer. Then try a community fine-tune, [`jccj/smolvla_pickup_cube_full_res`](https://huggingface.co/jccj/smolvla_pickup_cube_full_res) (trained on [this dataset](https://huggingface.co/datasets/jccj/so100_block_in_cup_at_home)), with its training prompt "pick up the wooden block and drop it in the cup."
 
 - **Floor:** you can explain, with logged numbers, why the arm moves but doesn't pick.
 - **Stretch:** **fine-tune SmolVLA on your 50 sim episodes** (use a GPU VM if your laptop is slow) and report pick success on held-out seeds. Any non-zero number is a first for the team.
-- **Side quest, if the physical SO-101 arms are free:** teleoperate leader → follower with `lerobot-teleoperate`, record with `lerobot-record`, and calibrate both arms first (`lerobot-calibrate`).
+- **Side quest, if the physical SO-101 arms are free:** teleoperate leader → follower with `lerobot-teleoperate`, record with `lerobot-record`, and calibrate both arms first (`lerobot-calibrate`). See the [LeRobot SO-101 guide](https://huggingface.co/docs/lerobot/so101).
 
 **Traps we hit**, in the order we found them:
 1. **Units.** MuJoCo uses radians and LeRobot uses degrees or percent. `shoulder_pan`'s sign is flipped. The gripper is 0–100 %, not an angle.
-2. **Silent unnormalisation.** After LeRobot moved normalisation out of the model, the stats were saved under `so100.buffer.action` while the postprocessor looked for `action`. It silently skipped unnormalising, so outputs of about 1.0 became joint moves of about 0.01 (lerobot issue #4415). Feed a known value through the postprocessor and check that it changes.
+2. **Silent unnormalisation.** After LeRobot moved normalisation out of the model, the stats were saved under `so100.buffer.action` while the postprocessor looked for `action`. It silently skipped unnormalising, so outputs of about 1.0 became joint moves of about 0.01 ([lerobot #4415](https://github.com/huggingface/lerobot/issues/4415)). Feed a known value through the postprocessor and check that it changes.
 3. **Home pose.** MJCF zero is mid-range. The training data's home is about [1.6°, 118.7°, 110.8°, 56.6°, −27.3°, 14 %], so the model saw an "impossible" pose and over-corrected into the table.
 4. **Percent ≠ degrees.** In one dataset, `wrist_flex` reads exactly 100 at a 95° stop. Map −100…+100 onto each joint's real limits.
 5. **Cameras.** Fine-tunes bake in their camera placement. Swapping only the images, with the same joints and prompt, changed predictions by about 5×. Camera key names (`image`, `image2`, `image3`) don't mean the same view across community datasets.
@@ -86,9 +86,9 @@ Run `lerobot/smolvla_base` zero-shot in your scene: render the three cameras, bu
 
 ## 4. Isaac Sim on a GPU VM
 
-> **Read first:** Isaac Sim docs ("Installation → Python environment", "Import URDF") · openusd.org, "UsdPhysics overview" · [sample_scene.usda](sample_scene.usda): match each prim to the docs.
+> **Read first:** [Isaac Sim docs](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html) ([pip install](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/install_python.html), then "Import URDF") · [OpenUSD, UsdPhysics overview](https://openusd.org/dev/api/usd_physics_page_front.html) · [sample_scene.usda](sample_scene.usda): match each prim to the docs.
 
-Isaac Sim needs an NVIDIA RTX GPU (an L4 works; an A100 doesn't, because it has no RT cores) on Linux. It won't run on a Mac. Ask the team for GCP project access, then create **your own** VM: `g2-standard-8` (1× L4), 250+ GB SSD, from the team's Isaac Sim 6.1 machine image, or a fresh Ubuntu image with `pip install isaacsim`. L4 capacity varies by zone, so try several.
+Isaac Sim needs an NVIDIA RTX GPU (an L4 works; an A100 doesn't, because it has no RT cores) on Linux. It won't run on a Mac. Ask the team for GCP project access, then create **your own** VM: [`g2-standard-8`](https://cloud.google.com/compute/docs/gpus) (1× L4), 250+ GB SSD, from the team's Isaac Sim 6.1 machine image, or a fresh Ubuntu image with `pip install isaacsim`. L4 capacity varies by zone, so try several.
 
 Import the SO-101 **URDF** to USD, then build the milestone-1 scene in Python (table, cube, cameras, light) and render each camera. Load `sample_scene.usda` with your robot USD saved next to it as `so101_new_calib.usd`, render from `TopCamera`, then set its `clippingRange` to `(1, 1000000)` and render again.
 
@@ -96,7 +96,7 @@ Import the SO-101 **URDF** to USD, then build the milestone-1 scene in Python (t
 - **Stretch:** the same IK script drives both simulators, with side-by-side renders.
 
 **Traps we hit:**
-- **Near clip.** The default camera near clip of 1 m made everything close to the camera invisible while physics said it existed. That took about 15 debugging rounds (IsaacSim #752).
+- **Near clip.** The default camera near clip of 1 m made everything close to the camera invisible while physics said it existed. That took about 15 debugging rounds ([IsaacSim #752](https://github.com/isaac-sim/IsaacSim/issues/752)).
 - **Importers.** The MJCF importer gave zero visual meshes, so use URDF. The URDF importer also marks `/visuals` invisible: turn them back on.
 - **Lighting.** There's no default light; renders are black until you add one.
 - **Render warm-up.** The renderer needs hundreds of `world.step(render=True)` calls before frames are valid.
@@ -108,7 +108,7 @@ Import the SO-101 **URDF** to USD, then build the milestone-1 scene in Python (t
 
 ## 5. A real task: Isaac Lab Arena + π0.5
 
-> **Read first:** the IsaacLab-Arena README (github.com/isaac-sim/IsaacLab-Arena) · openpi README (github.com/Physical-Intelligence/openpi) · the DROID dataset page.
+> **Read first:** [IsaacLab-Arena README](https://github.com/isaac-sim/IsaacLab-Arena) · [Isaac Lab](https://github.com/isaac-sim/IsaacLab) · [openpi README](https://github.com/Physical-Intelligence/openpi) · [π0.5 paper](https://arxiv.org/abs/2504.16054) · [DROID dataset](https://droid-dataset.github.io/).
 
 Install Arena on your VM following its README. Run its DROID pick-and-place experiment, where π0.5 puts a Rubik's cube in a bowl. Serve the π0.5-DROID checkpoint from openpi as a **remote policy** in its own Docker container, and have Arena call it over a socket. Keeping the two in separate processes avoids the library-pin conflicts we kept hitting.
 

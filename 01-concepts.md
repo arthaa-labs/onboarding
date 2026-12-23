@@ -20,11 +20,11 @@ In simulation, a physics engine stands in for the motors and the world, and a re
 
 | Family | In → out | Examples |
 |---|---|---|
-| **VLM** | image + text → text | PaliGemma, Qwen-VL. Used as planners and graders |
-| **VLA** | images + instruction + joint state → **actions** | SmolVLA (450M, runs on a Mac), π0.5 / π1, GR00T |
-| **World model** | state + action → **next frames** | Cosmos, Genie 3, V-JEPA 2 |
-| **World action model** | predicts future video **and** actions | DreamZero, GR00T 2, π1 |
-| **Reward model** | video + instruction → progress / success score | Robometer, TOPReward |
+| **VLM** | image + text → text | [PaliGemma](https://arxiv.org/abs/2407.07726), [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL). Used as planners and graders |
+| **VLA** | images + instruction + joint state → **actions** | [SmolVLA](https://arxiv.org/abs/2506.01844) (450M, runs on a Mac), [π0](https://arxiv.org/abs/2410.24164) / [π0.5](https://arxiv.org/abs/2504.16054) / [π1](https://www.physicalintelligence.company/), [GR00T](https://github.com/NVIDIA/Isaac-GR00T) |
+| **World model** | state + action → **next frames** | [Cosmos](https://github.com/nvidia/cosmos), [Genie 3](https://deepmind.google/discover/blog/genie-3-a-new-frontier-for-world-models/), [V-JEPA 2](https://arxiv.org/abs/2506.09985) |
+| **World action model** | predicts future video **and** actions | [DreamZero](https://arxiv.org/abs/2602.15922), [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/), π1 |
+| **Reward model** | video + instruction → progress / success score | [Robometer](https://robometer.github.io), [TOPReward](https://arxiv.org/abs/2602.19313) |
 
 Most VLAs output a **chunk** of continuous actions (about the next 1 s), not one step at a time.
 
@@ -43,7 +43,7 @@ In our sim runs, the policy runs as a **server** in its own process or container
 | Action type | Example | Converted by |
 |---|---|---|
 | Joint positions | SmolVLA: 6 joint targets for SO-101 | PD controller |
-| End-effector (hand) pose / delta | LIBERO, Phantom | **Inverse kinematics** → joints → PD |
+| End-effector (hand) pose / delta | [LIBERO](https://libero-project.github.io/), [Phantom](https://phantom-human-videos.github.io) | **Inverse kinematics** → joints → PD |
 
 *Forward kinematics:* joints → hand position (one answer). *Inverse kinematics:* hand position → joints (zero, two or many answers). You'll write an IK solver in milestone 2.
 
@@ -53,7 +53,7 @@ Monocular (one RGB image, no depth), **stereo** (two images, depth from disparit
 
 ## 6. Scene files
 
-**URDF** describes one robot. **MJCF** describes a whole MuJoCo world. **USD** is a scene graph (geometry, lights, cameras) plus physics schemas; it's Isaac Sim's format and ours. Skim [sample_scene.usda](sample_scene.usda) now. It's about 50 lines.
+**[URDF](https://wiki.ros.org/urdf)** describes one robot. **[MJCF](https://mujoco.readthedocs.io/en/stable/XMLreference.html)** describes a whole MuJoCo world. **[USD](https://openusd.org/release/intro.html)** is a scene graph (geometry, lights, cameras) plus physics schemas; it's Isaac Sim's format and ours. Skim [sample_scene.usda](sample_scene.usda) now. It's about 50 lines.
 
 ## 7. Ways to control a robot (and the data each produces)
 
@@ -66,6 +66,6 @@ Training a robot model mirrors training an LLM: pre-train on video, then fine-tu
 ---
 
 **Reading list:** browse it during the week, don't front-load it.
-- openusd.org, "UsdPhysics overview": USD's physics schemas (milestone 4).
-- Lynch & Park, *Modern Robotics*, ch. 4–6: FK, Jacobians, IK (milestone 2, as needed).
-- Stanford *Principles of Robot Autonomy II* (AA274B): grasping and manipulation lectures, then RL for control, when you need them.
+- [OpenUSD, UsdPhysics overview](https://openusd.org/dev/api/usd_physics_page_front.html): USD's physics schemas (milestone 4).
+- [Lynch & Park, *Modern Robotics*](https://hades.mech.northwestern.edu/index.php/Modern_Robotics), ch. 4–6: FK, Jacobians, IK (milestone 2, as needed).
+- [Stanford *Principles of Robot Autonomy II* (AA274B)](https://web.stanford.edu/class/cs237b/): grasping and manipulation lectures, then RL for control, when you need them.

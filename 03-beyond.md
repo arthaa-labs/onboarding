@@ -14,9 +14,9 @@ Milestones 1–5 used scenes someone else built and graders someone else wrote. 
 
 Use **your own** captures: your desk, a shelf, your hand picking up a bottle cap. Pick at least one track below for the floor, and aim to chain two for the stretch. These run on a GPU VM (an L4 is enough); give each tool its own env.
 
-### 6a. Image → interactive scene: ACDC (github.com/cremebrule/digital-cousins)
+### 6a. Image → interactive scene: ACDC ([repo](https://github.com/cremebrule/digital-cousins), [paper](https://arxiv.org/abs/2410.07408))
 
-One RGB image goes through captioning (GPT), boxes (GroundingDINO), masks (SAM 2), depth (Depth Anything V2) and camera intrinsics (PerspectiveFields). Then CLIP and DINOv2 match each object to a BEHAVIOR asset, and the result is placed in an OmniGibson scene. It's a *digital cousin*: similar assets, not your exact objects.
+One RGB image goes through captioning (GPT), boxes ([GroundingDINO](https://github.com/IDEA-Research/GroundingDINO)), masks ([SAM 2](https://github.com/facebookresearch/sam2)), depth ([Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2)) and camera intrinsics (PerspectiveFields). Then CLIP and DINOv2 match each object to a [BEHAVIOR](https://behavior.stanford.edu/) asset, and the result is placed in an [OmniGibson](https://github.com/StanfordVL/OmniGibson) scene. It's a *digital cousin*: similar assets, not your exact objects.
 
 **Traps and limits we hit:**
 - OmniGibson crashed at startup until we set it to headless mode, and it wanted the driver version Isaac Sim 4.5 was validated on.
@@ -25,17 +25,17 @@ One RGB image goes through captioning (GPT), boxes (GroundingDINO), masks (SAM 2
 - A kitchen backsplash wasn't kept as a wall plane, so wall cabinets failed to mount.
 - Re-captioning drifted: a cabinet came back as a "refrigerator".
 
-### 6b. Video → 3D geometry: VGGT (github.com/facebookresearch/vggt) or Depth Anything 3
+### 6b. Video → 3D geometry: VGGT ([repo](https://github.com/facebookresearch/vggt), [paper](https://arxiv.org/abs/2503.11651)) or Depth Anything 3 ([repo](https://github.com/ByteDance-Seed/Depth-Anything-3), [paper](https://arxiv.org/abs/2511.10647))
 
 These give depth, camera poses and point clouds, but no objects, physics or articulation. To get to a sim scene: point cloud → clean and segment → mesh (Poisson / ball pivoting) → collision mesh → USD → Isaac.
 
 **Traps:** on a 24 GB L4, VGGT handled 150 images and ran out of memory at 175. Our stills came out better than video frames. Geometry is missing wherever the capture was poor.
 
-### 6c. Human video → robot video: Phantom (github.com/MarionLepert/phantom)
+### 6c. Human video → robot video: Phantom ([repo](https://github.com/MarionLepert/phantom), [paper](https://arxiv.org/abs/2503.00779), [site](https://phantom-human-videos.github.io))
 
-Hand tracking (HaMeR, 21 keypoints) gives an end-effector position (the midpoint of thumb tip and middle-finger tip) and a gripper width (thumb tip to index tip). Your arm is inpainted out, and a robot doing the same motion is rendered in MuJoCo/robosuite.
+Hand tracking ([HaMeR](https://github.com/geopavlakos/hamer), 21 keypoints) gives an end-effector position (the midpoint of thumb tip and middle-finger tip) and a gripper width (thumb tip to index tip). Your arm is inpainted out, and a robot doing the same motion is rendered in MuJoCo/[robosuite](https://robosuite.ai/).
 
-**Calibrate first.** Print a ChArUco board and use OpenCV `calibrateCamera` for intrinsics and `solvePnP` for the camera pose relative to the robot base you define. With Phantom's bundled camera parameters, only 77 of 424 of our frames passed its 5 cm error gate. After calibration (about 0.5 px reprojection error), most clips had zero failed frames.
+**Calibrate first.** Print a [ChArUco board](https://docs.opencv.org/4.x/df/d4a/tutorial_charuco_detection.html) and use OpenCV [`calibrateCamera`](https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html) for intrinsics and `solvePnP` for the camera pose relative to the robot base you define. With Phantom's bundled camera parameters, only 77 of 424 of our frames passed its 5 cm error gate. After calibration (about 0.5 px reprojection error), most clips had zero failed frames.
 
 **Other traps:**
 - Other objects get detected as "a hand".
@@ -43,7 +43,7 @@ Hand tracking (HaMeR, 21 keypoints) gives an end-effector position (the midpoint
 - Long clips ran out of host RAM until we streamed frames to disk.
 - Photo mode and video mode on the same phone give different intrinsics. Calibrate in the mode you record in.
 
-### 6d. Video → video: Cosmos Transfer (read, and try if a GPU is free)
+### 6d. Video → video: Cosmos Transfer ([repo](https://github.com/nvidia/cosmos), [Transfer1 paper](https://research.nvidia.com/publication/2025-03_cosmos-transfer-1-world-world-transfer-adaptive-multi-control-physical-ai), [demo](https://youtu.be/R-lSM2hzmz0))
 
 Showing a policy sim images instead of real ones, with everything else the same, changed its actions several-fold. World models such as Cosmos Transfer restyle sim renders to look real (or the other way round) while keeping the geometry. Try it on a milestone-5 failure video and ask whether the restyled version would have fooled the policy.
 
@@ -59,10 +59,10 @@ A **grader** turns a rollout or a generated artifact (a scene, a converted video
 | Kind | Example | Strength | Weakness |
 |---|---|---|---|
 | Rule / predicate | Arena: settled → lifted → on destination | Exact, cheap | Has to be hand-written per task |
-| Model | A VLM asked "did the cube end up in the bowl?"; reward models such as Robometer (per-frame progress + success) or TOPReward | General, works from video alone | Can be fooled; needs checking against a reference |
+| Model | A VLM asked "did the cube end up in the bowl?"; reward models such as [Robometer](https://huggingface.co/docs/lerobot/robometer) (per-frame progress + success) or [TOPReward](https://huggingface.co/docs/lerobot/topreward) | General, works from video alone | Can be fooled; needs checking against a reference |
 | Reference | Compare the sim rollout with a real recording (trajectory error, DTW) | Grounded in reality | Needs paired real data |
 
-Most open questions in the field are about grading *generated* scenes and videos, not policies. Nobody has a tool that says "this reconstructed scene is X % faithful". Benchmarks such as REALM and GAUGE show that sim scores and visual realism don't reliably predict real-world physics.
+Most open questions in the field are about grading *generated* scenes and videos, not policies. Nobody has a tool that says "this reconstructed scene is X % faithful". Benchmarks such as [REALM](https://arxiv.org/abs/2512.19562) and [GAUGE](https://arxiv.org/abs/2608.05948) show that sim scores and visual realism don't reliably predict real-world physics.
 
 Write your grader against this interface:
 
