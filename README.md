@@ -34,15 +34,7 @@ Everything you need for the exercises is in this folder plus public docs. These 
 | What | Where | Use it for |
 |---|---|---|
 | **AI in Robotics: From Thinking to Doing** (talk deck) | Ask the team for it. *(Link to be added once the deck is final.)* | The big picture: milestone 0 |
-| **Artha thesis** | Internal: ask the team for access | Why the company exists |
-| **The team's working doc** | Internal: ask the team for access | Raw notes behind every "Details to pay attention to" note |
 | **Lynch & Park, *Modern Robotics*** | [Book, PDF and videos](https://hades.mech.northwestern.edu/index.php/Modern_Robotics) | FK, Jacobians, IK |
 | **Stanford *Principles of Robot Autonomy II*** | [Course site](https://web.stanford.edu/class/cs237b/) | Grasping, manipulation, RL for control |
 
 Every paper, repo and doc linked from the milestones is also collected in [LINKS.md](LINKS.md).
-
-## Ground rules
-
-- **Shared GPU VMs:** your own workspace and env on every VM. Never install into another track's env, and never stop or delete a VM you didn't create.
-- **Leave the live `/sim` deployment alone.** Robot companies may be using it.
-- **Write it down.** Every run gets a line in your tab: command, result, numbers, and a video path.
