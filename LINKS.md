@@ -31,6 +31,7 @@ Everything referenced in this repo, grouped by topic.
 - Isaac Sim: [docs](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html) · [pip install](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/install_python.html) · [near-clip issue #752](https://github.com/isaac-sim/IsaacSim/issues/752)
 - [Isaac Lab](https://github.com/isaac-sim/IsaacLab) · [IsaacLab-Arena](https://github.com/isaac-sim/IsaacLab-Arena)
 - [GCP GPU machine types](https://cloud.google.com/compute/docs/gpus)
+- Windows: [WSL2 install](https://learn.microsoft.com/en-us/windows/wsl/install) · [CUDA on WSL](https://docs.nvidia.com/cuda/wsl-user-guide/index.html)
 - Formats: [URDF](https://wiki.ros.org/urdf) · [MJCF](https://mujoco.readthedocs.io/en/stable/XMLreference.html) · [OpenUSD intro](https://openusd.org/release/intro.html) · [UsdPhysics](https://openusd.org/dev/api/usd_physics_page_front.html)
 - Benchmarks and data: [LIBERO](https://libero-project.github.io/) · [DROID](https://droid-dataset.github.io/) · [Gymnasium-Robotics Fetch](https://robotics.farama.org/envs/fetch/) · [robosuite](https://robosuite.ai/)
 - Known bug: [lerobot #4415](https://github.com/huggingface/lerobot/issues/4415) (silent unnormalisation)

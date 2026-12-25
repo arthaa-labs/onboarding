@@ -2,7 +2,7 @@
 
 Order matters, but pace doesn't: move as fast as you can. Each milestone has a **floor** (must do) and a **stretch** (aim for it). Everything here is built from public projects. You write the code yourself, and the **Details to pay attention to** notes point out issues that have been reported with these tools and can cost days if missed.
 
-**The approach:** the robot model comes from online, and you build the scene yourself. Skip ready-made gym environments such as [Gymnasium-Robotics' Fetch](https://robotics.farama.org/envs/fetch/): their mocap control hides the robot (no IK, no joint motors). The model is **[SmolVLA](https://huggingface.co/docs/lerobot/smolvla)** (450M, from [LeRobot](https://github.com/huggingface/lerobot)), which runs on a Mac (MPS). π0 and π0.5 need an NVIDIA GPU and come in at milestone 5.
+**The approach:** the robot model comes from online, and you build the scene yourself. Skip ready-made gym environments such as [Gymnasium-Robotics' Fetch](https://robotics.farama.org/envs/fetch/): their mocap control hides the robot (no IK, no joint motors). The model is **[SmolVLA](https://huggingface.co/docs/lerobot/smolvla)** (450M, from [LeRobot](https://github.com/huggingface/lerobot)), which runs on an Apple Silicon Mac (MPS) or an NVIDIA GPU. π0 and π0.5 need an NVIDIA GPU and come in at milestone 5.
 
 ```bash
 mkdir -p ~/code/week1 && cd ~/code/week1          # your work goes here, outside this repo
@@ -12,6 +12,13 @@ git clone https://github.com/TheRobotStudio/SO-ARM100.git        # SO-101 MJCF +
 ```
 
 On macOS, anything using `mujoco.viewer.launch_passive` must run under `mjpython`, not `python`. Pin `mujoco==3.2.7` if you also use `gymnasium-robotics`: 3.3+ breaks its `set_joint_qpos`.
+
+**Not on an Apple Silicon Mac?**
+- **Intel Mac:** PyTorch stopped shipping Intel Mac builds after 2.2, so current LeRobot and SmolVLA won't install. Do milestones 1–2 locally. Set up the GPU VM from milestone 4 early, and run milestone 3 on it: render headless with `MUJOCO_GL=egl` and copy the mp4s back to watch them.
+- **Windows:** work inside [WSL2](https://learn.microsoft.com/en-us/windows/wsl/install) with Ubuntu, not in native Windows. Ubuntu 24.04 ships Python 3.12, so install 3.11 (for example `uv python install 3.11`). Use `python`, not `mjpython`, which is macOS only. On Windows 11 the MuJoCo viewer window opens through WSLg.
+  - **With an NVIDIA GPU:** install only the Windows NVIDIA driver, since [WSL gets CUDA from it](https://docs.nvidia.com/cuda/wsl-user-guide/index.html), and run milestone 3 locally. Don't install a Linux driver inside WSL.
+  - **Without one:** run milestone 3 on the VM, as on an Intel Mac.
+- **Isaac Sim** (milestones 4–5) runs on the VM on every laptop.
 
 ---
 
